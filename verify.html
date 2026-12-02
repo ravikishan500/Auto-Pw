@@ -29,18 +29,19 @@
     h2 { color: #58a6ff; margin-bottom: 12px; font-size: 24px; }
     p { color: #bbb; font-size: 15px; margin-bottom: 25px; line-height: 1.5; }
     .verify-btn {
+      display: block;
       width: 100%;
       padding: 15px;
       background: linear-gradient(90deg, #00c853, #00e676);
       color: #000;
       font-size: 18px;
-      border: none;
+      text-decoration: none;
       border-radius: 12px;
       font-weight: 800;
-      cursor: pointer;
       box-shadow: 0 4px 20px rgba(0, 230, 118, 0.4);
+      transition: transform 0.2s;
     }
-    .verify-btn:disabled { background: #555; color: #ccc; }
+    .verify-btn:hover { transform: scale(1.03); }
   </style>
 </head>
 <body>
@@ -48,38 +49,25 @@
   <div class="card">
     <h2>🔐 Verification Page</h2>
     <p>Dashboard ko 24 ghante ke liye unlock karne ke liye neeche diye gaye button par click karke task poora karein.</p>
-    <button id="verifyBtn" class="verify-btn" onclick="startVerification()">Verify Now 🚀</button>
+    
+    <!-- Yeh ek asli link button hai jo har baar naya token banayega -->
+    <a id="verifyLink" href="#" class="verify-btn">Verify Now 🚀</a>
   </div>
 
   <script>
-    async function startVerification() {
-      const btn = document.getElementById("verifyBtn");
-      btn.disabled = true;
-      btn.innerText = "Link ban raha hai...";
+    // Page khulte hi har user ke liye ek naya unique token aur AroLinks URL taiyaar karein
+    const apiKey = "906ef9f1452cb8a991b222b873f8f739cd2db8cf";
+    const secretToken = "tk_" + Math.random().toString(36).substring(2, 12);
+    
+    // Browser mein token save karein
+    localStorage.setItem("expected_token", secretToken);
 
-      const secretToken = "tk_" + Math.random().toString(36).substring(2, 12);
-      localStorage.setItem("expected_token", secretToken);
-
-      const destinationUrl = window.location.origin + "/dashboard.html?token=" + secretToken;
-
-      try {
-        // Vercel ke apni backend API se short link mangwayein
-        const response = await fetch(`/api/get-link?url=${encodeURIComponent(destinationUrl)}`);
-        const data = await response.json();
-
-        if (data.status === "success" && data.shortenedUrl) {
-          window.location.href = data.shortenedUrl;
-        } else {
-          alert("Error: " + JSON.stringify(data));
-          btn.disabled = false;
-          btn.innerText = "Verify Now 🚀";
-        }
-      } catch (error) {
-        alert("Network error! Dobara try karein.");
-        btn.disabled = false;
-        btn.innerText = "Verify Now 🚀";
-      }
-    }
+    // Dashboard ka link (Vercel par clean URL '/dashboard' aur '/dashboard.html' dono ke liye)
+    const destinationUrl = window.location.origin + "/dashboard.html?token=" + secretToken;
+    
+    // AroLinks Quick Link ko seedha button ke href mein laga dein
+    const aroQuickLink = `https://arolinks.com{apiKey}&url=${encodeURIComponent(destinationUrl)}`;
+    document.getElementById("verifyLink").href = aroQuickLink;
   </script>
 
 </body>
