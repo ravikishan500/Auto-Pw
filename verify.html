@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verification Page</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+      height: 100vh;
+      background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .card {
+      background: rgba(22, 27, 34, 0.85);
+      backdrop-filter: blur(10px);
+      padding: 35px 25px;
+      border-radius: 20px;
+      border: 2px solid #58a6ff;
+      text-align: center;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 0 30px rgba(88, 166, 255, 0.3);
+    }
+    h2 { color: #58a6ff; margin-bottom: 12px; font-size: 24px; }
+    p { color: #bbb; font-size: 15px; margin-bottom: 25px; line-height: 1.5; }
+    .verify-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(90deg, #00c853, #00e676);
+      color: #000;
+      font-size: 18px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0, 230, 118, 0.4);
+      transition: transform 0.2s;
+    }
+    .verify-btn:hover { transform: scale(1.03); }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>🔐 Verification Page</h2>
+    <p>Dashboard ko 24 ghante ke liye unlock karne ke liye neeche diye gaye button par click karke task poora karein.</p>
+    <button id="verifyBtn" class="verify-btn" onclick="startVerification()">Verify Now 🚀</button>
+  </div>
+
+  <script>
+    function startVerification() {
+      const btn = document.getElementById("verifyBtn");
+      btn.innerText = "Redirecting...";
+
+      // Aapki AroLinks API Key
+      const apiKey = "906ef9f1452cb8a991b222b873f8f739cd2db8cf"; 
+      
+      // Secret Token generate karke save karein
+      const secretToken = "tk_" + Math.random().toString(36).substring(2, 12);
+      localStorage.setItem("expected_token", secretToken);
+
+      // Aapke live Dashboard ka URL
+      const destinationUrl = window.location.origin + "/dashboard.html?token=" + secretToken;
+      
+      // Direct AroLinks Redirect (Ismein kabhi CORS error nahi aayega!)
+      const quickLinkUrl = `https://arolinks.com{apiKey}&url=${encodeURIComponent(destinationUrl)}`;
+
+      // Seedha AroLinks task par bhejein
+      window.location.href = quickLinkUrl;
+    }
+  </script>
+
+</body>
+</html>

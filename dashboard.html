@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - World of Ethical Boy</title>
+  
+  <!-- 24-HOUR SECURITY CHECK -->
+  <script>
+    const TWENTY_FOUR_HOURS = 86400000; 
+    const now = new Date().getTime();
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlToken = urlParams.get('token');
+    const expectedToken = localStorage.getItem('expected_token');
+
+    if (urlToken && expectedToken && urlToken === expectedToken) {
+      localStorage.setItem('verified_time', now);
+      localStorage.removeItem('expected_token');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    const currentValidTime = localStorage.getItem('verified_time');
+    if (!currentValidTime || (now - currentValidTime > TWENTY_FOUR_HOURS)) {
+      localStorage.removeItem('verified_time');
+      window.location.replace("verify.html");
+    }
+  </script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      color: white;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Chamakte Sitaare */
+    #starsCanvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Main Content */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    /* Top Header with Heart Logo */
+    .header {
+      animation: slideDown 0.8s ease-out;
+      margin-bottom: 45px;
+    }
+    .heart-logo {
+      font-size: 55px;
+      display: inline-block;
+      animation: pulse 1.5s infinite;
+      filter: drop-shadow(0 0 18px rgba(255, 0, 85, 0.9));
+    }
+    .header h1 {
+      font-size: 25px;
+      margin-top: 12px;
+      background: linear-gradient(90deg, #ff758c, #ff7eb3, #ffffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+
+    /* Animated Sliding Card */
+    .animated-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 22px;
+      padding: 35px 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+      animation: slideUp 1s ease-out, floatCard 4s ease-in-out infinite;
+    }
+    .badge {
+      background: #00e676;
+      color: #000;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 5px 14px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 15px;
+    }
+    .animated-card h2 {
+      font-size: 26px;
+      margin-bottom: 12px;
+      color: #fff;
+      text-shadow: 0 0 10px rgba(255,255,255,0.3);
+    }
+    .animated-card p {
+      color: #ccc;
+      font-size: 14px;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+    .open-btn {
+      display: inline-block;
+      padding: 15px 42px;
+      background: linear-gradient(90deg, #ff416c, #ff4b2b);
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      text-decoration: none;
+      border-radius: 30px;
+      box-shadow: 0 5px 20px rgba(255, 65, 108, 0.6);
+      transition: transform 0.3s ease;
+    }
+    .open-btn:hover { transform: scale(1.08); }
+
+    /* Popup Design */
+    .popup-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      padding: 20px;
+    }
+    .popup-box {
+      background: #161b22;
+      border: 2px solid #ff416c;
+      border-radius: 20px;
+      padding: 28px 20px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      animation: popIn 0.4s ease-out;
+      box-shadow: 0 0 35px rgba(255, 65, 108, 0.4);
+    }
+    .popup-box h3 { color: #ff758c; font-size: 22px; margin-bottom: 8px; }
+    .popup-box p { color: #bbb; font-size: 14px; margin-bottom: 20px; }
+
+    .social-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      text-decoration: none;
+      color: white;
+      transition: transform 0.2s;
+    }
+    .social-btn:hover { transform: scale(1.03); }
+    .tg-btn { background: linear-gradient(90deg, #0088cc, #00aaff); }
+    .wa-btn { background: linear-gradient(90deg, #25D366, #128C7E); }
+
+    .continue-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 5px;
+      background: transparent;
+      color: #fff;
+      border: 1px solid #555;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .continue-btn:hover { background: rgba(255, 255, 255, 0.1); }
+
+    /* Animations */
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes floatCard { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+    @keyframes popIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <canvas id="starsCanvas"></canvas>
+
+  <!-- Popup -->
+  <div class="popup-overlay" id="welcomePopup">
+    <div class="popup-box">
+      <h3>🎉 Join Our Official Channels</h3>
+      <p>Latest updates aur free batches ke liye hamare Telegram aur WhatsApp channel se zaroor judein!</p>
+      
+      <!-- 1. YAHAN APNA TELEGRAM LINK BADLEIN -->
+      <a href="https://t.me" target="_blank" class="social-btn tg-btn">✈️ Join Telegram Channel</a>
+      
+      <!-- 2. YAHAN APNA WHATSAPP LINK BADLEIN -->
+      <a href="https://whatsapp.com" target="_blank" class="social-btn wa-btn">💬 Join WhatsApp Channel</a>
+      
+      <button class="continue-btn" onclick="closePopup()">Continue to App →</button>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div class="container">
+    <div class="header">
+      <div class="heart-logo">❤️</div>
+      <h1>Welcome to World of Ethical Boy</h1>
+    </div>
+
+    <div class="animated-card">
+      <span class="badge">✨ 24 HOURS ACTIVE</span>
+      <h2>PW All Batches Unlocked</h2>
+      <p>Saare premium batches aur study material ab aapke liye unlocked hain.</p>
+      
+      <!-- 3. YAHAN APNA OPEN NOW WALA LINK BADLEIN -->
+      <a href="https://AAPKA_OPEN_NOW_LINK.com" class="open-btn">Open Now 🚀</a>
+    </div>
+  </div>
+
+  <script>
+    function closePopup() {
+      document.getElementById("welcomePopup").style.display = "none";
+    }
+
+    const canvas = document.getElementById("starsCanvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const stars = [];
+    for (let i = 0; i < 120; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 1.8,
+        alpha: Math.random(),
+        speed: Math.random() * 0.02 + 0.005
+      });
+    }
+
+    function animateStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(star => {
+        star.alpha += star.speed;
+        if (star.alpha > 1 || star.alpha < 0) star.speed = -star.speed;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.abs(star.alpha)})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateStars);
+    }
+    animateStars();
+  </script>
+
+</body>
+</html>
