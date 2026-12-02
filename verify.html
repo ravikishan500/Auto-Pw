@@ -39,9 +39,8 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 4px 20px rgba(0, 230, 118, 0.4);
-      transition: transform 0.2s;
     }
-    .verify-btn:hover { transform: scale(1.03); }
+    .verify-btn:disabled { background: #555; color: #ccc; }
   </style>
 </head>
 <body>
@@ -53,25 +52,33 @@
   </div>
 
   <script>
-    function startVerification() {
+    async function startVerification() {
       const btn = document.getElementById("verifyBtn");
-      btn.innerText = "Redirecting...";
+      btn.disabled = true;
+      btn.innerText = "Link ban raha hai...";
 
-      // Aapki AroLinks API Key
-      const apiKey = "906ef9f1452cb8a991b222b873f8f739cd2db8cf"; 
-      
-      // Secret Token generate karke save karein
       const secretToken = "tk_" + Math.random().toString(36).substring(2, 12);
       localStorage.setItem("expected_token", secretToken);
 
-      // Aapke live Dashboard ka URL
       const destinationUrl = window.location.origin + "/dashboard.html?token=" + secretToken;
-      
-      // Direct AroLinks Redirect (Ismein kabhi CORS error nahi aayega!)
-      const quickLinkUrl = `https://arolinks.com{apiKey}&url=${encodeURIComponent(destinationUrl)}`;
 
-      // Seedha AroLinks task par bhejein
-      window.location.href = quickLinkUrl;
+      try {
+        // Vercel ke apni backend API se short link mangwayein
+        const response = await fetch(`/api/get-link?url=${encodeURIComponent(destinationUrl)}`);
+        const data = await response.json();
+
+        if (data.status === "success" && data.shortenedUrl) {
+          window.location.href = data.shortenedUrl;
+        } else {
+          alert("Error: " + JSON.stringify(data));
+          btn.disabled = false;
+          btn.innerText = "Verify Now 🚀";
+        }
+      } catch (error) {
+        alert("Network error! Dobara try karein.");
+        btn.disabled = false;
+        btn.innerText = "Verify Now 🚀";
+      }
     }
   </script>
 
