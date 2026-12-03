@@ -50,24 +50,14 @@
     <h2>🔐 Verification Page</h2>
     <p>Dashboard ko 24 ghante ke liye unlock karne ke liye neeche diye gaye button par click karke task poora karein.</p>
     
-    <!-- Yeh ek asli link button hai jo har baar naya token banayega -->
-    <a id="verifyLink" href="#" class="verify-btn">Verify Now 🚀</a>
+    <!-- Aapka AroLinks Short Link set kar diya gaya hai -->
+    <a href="https://arolinks.com/HlM76" onclick="saveStamp()" class="verify-btn">Verify Now 🚀</a>
   </div>
 
   <script>
-    // Page khulte hi har user ke liye ek naya unique token aur AroLinks URL taiyaar karein
-    const apiKey = "906ef9f1452cb8a991b222b873f8f739cd2db8cf";
-    const secretToken = "tk_" + Math.random().toString(36).substring(2, 12);
-    
-    // Browser mein token save karein
-    localStorage.setItem("expected_token", secretToken);
-
-    // Dashboard ka link (Vercel par clean URL '/dashboard' aur '/dashboard.html' dono ke liye)
-    const destinationUrl = window.location.origin + "/dashboard.html?token=" + secretToken;
-    
-    // AroLinks Quick Link ko seedha button ke href mein laga dein
-    const aroQuickLink = `https://arolinks.com{apiKey}&url=${encodeURIComponent(destinationUrl)}`;
-    document.getElementById("verifyLink").href = aroQuickLink;
+    function saveStamp() {
+      localStorage.setItem("verify_started", "yes");
+    }
   </script>
 
 </body>
