@@ -10,19 +10,19 @@
     const TWENTY_FOUR_HOURS = 86400000; 
     const now = new Date().getTime();
     const urlParams = new URLSearchParams(window.location.search);
-    const urlToken = urlParams.get('token');
-    const expectedToken = localStorage.getItem('expected_token');
+    const isDone = urlParams.get('verify');
+    const hasStamp = localStorage.getItem('verify_started');
 
-    if (urlToken && expectedToken && urlToken === expectedToken) {
+    if (isDone === 'done' && hasStamp === 'yes') {
       localStorage.setItem('verified_time', now);
-      localStorage.removeItem('expected_token');
+      localStorage.removeItem('verify_started');
       window.history.replaceState({}, document.title, window.location.pathname);
     }
 
     const currentValidTime = localStorage.getItem('verified_time');
     if (!currentValidTime || (now - currentValidTime > TWENTY_FOUR_HOURS)) {
       localStorage.removeItem('verified_time');
-      window.location.replace("verify.html");
+      window.location.replace("/verify");
     }
   </script>
 
@@ -36,7 +36,6 @@
       position: relative;
     }
 
-    /* Chamakte Sitaare */
     #starsCanvas {
       position: fixed;
       top: 0; left: 0;
@@ -45,7 +44,6 @@
       pointer-events: none;
     }
 
-    /* Main Content */
     .container {
       position: relative;
       z-index: 1;
@@ -55,7 +53,6 @@
       text-align: center;
     }
 
-    /* Top Header with Heart Logo */
     .header {
       animation: slideDown 0.8s ease-out;
       margin-bottom: 45px;
@@ -75,7 +72,6 @@
       font-weight: 800;
     }
 
-    /* Animated Sliding Card */
     .animated-card {
       background: rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(12px);
@@ -121,7 +117,6 @@
     }
     .open-btn:hover { transform: scale(1.08); }
 
-    /* Popup Design */
     .popup-overlay {
       position: fixed;
       top: 0; left: 0;
@@ -178,7 +173,6 @@
     }
     .continue-btn:hover { background: rgba(255, 255, 255, 0.1); }
 
-    /* Animations */
     @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
     @keyframes slideDown { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes slideUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
